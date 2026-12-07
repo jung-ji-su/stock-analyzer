@@ -903,11 +903,68 @@ FETCH FIRST 200 ROWS ONLY</pre>
   <div class="pf"><span>JUNG JI SU · PORTFOLIO 2026</span><span>16</span></div>
 </div>
 
-<!-- PAGE 17 RETROSPECTIVE -->
+<!-- PAGE 17 SUPPLY & HOLDER ANALYTICS -->
 <div class="page">
-  <div class="ph"><span>15 &nbsp;Retrospective</span><span>Jung Ji Su</span></div>
+  <div class="ph"><span>15 &nbsp;Supply &amp; Holder Analytics</span><span>Jung Ji Su</span></div>
   <div class="pb">
-    <div class="ts">15 &nbsp;Retrospective</div>
+    <div class="ts">15 &nbsp;Supply &amp; Holder Analytics</div>
+    <div class="h1">왜 움직였고,<br>지금 누가 웃고 있나.</div>
+    <hr class="dv">
+    <p class="body" style="max-width:165mm;margin-bottom:6mm;">수급 표와 차트는 숫자만 보여줍니다. 그 숫자로 <strong>"왜 내렸나"</strong>와 <strong>"들고 있는 사람 중 몇 %가 수익인가"</strong>에 한 문장으로 답하게 했습니다. 둘 다 계산은 순수 함수와 단위 테스트로 만들고, 화면에 <strong>추정이지 인과가 아님</strong>을 적었습니다.</p>
+    <div style="display:flex;flex-direction:column;gap:4mm;">
+      <div class="card" style="display:grid;grid-template-columns:44mm 1fr;gap:5mm;align-items:start;">
+        <div>
+          <div style="font-family:'Inter',sans-serif;font-size:6.5pt;font-weight:700;letter-spacing:0.12em;color:var(--blue);text-transform:uppercase;">Supply Attribution</div>
+          <div class="h3" style="margin:1mm 0 1.5mm;">🧭 수급 원인 분석</div>
+          <p class="xs">최근 1·5·20일 등락에 외국인·기관·개인·프로그램·공매도·신용 중 무엇이 크게 작용했는지 비중으로 보여주고, 반대로 받친 쪽과 빚투·공매도·대차 상태를 함께 띄웁니다.</p>
+          <div style="margin-top:2.5mm;">
+            <div style="font-size:6.5pt;color:var(--gray-500);margin-bottom:1mm;">예: 최근 5거래일 −8.2%</div>
+            <div style="display:flex;height:4.5mm;border-radius:2px;overflow:hidden;gap:1px;"><div style="width:52%;background:#3b82f6;color:#fff;font-size:6pt;font-weight:700;display:flex;align-items:center;justify-content:center;">외국인 52</div><div style="width:30%;background:#0891b2;color:#fff;font-size:6pt;font-weight:700;display:flex;align-items:center;justify-content:center;">프로그램 30</div><div style="width:18%;background:#dc2626;color:#fff;font-size:6pt;font-weight:700;display:flex;align-items:center;justify-content:center;">공매 18</div></div>
+          </div>
+        </div>
+        <div>
+          <pre style="font-family:Menlo,Consolas,monospace;font-size:6.6pt;line-height:1.55;color:var(--gray-700);white-space:pre-wrap;margin:2mm 0 0;background:var(--gray-100);padding:2mm 2.5mm;border-radius:3px;">흐름(쪽) = 순매수 ÷ 같은 기간 거래량        -- 종목 크기와 무관하게 비교
+원인 점수 = max(0, 흐름 × 주가 방향)        -- 같은 방향으로 판(산) 쪽만
+공매도   = 내린 날만, 공매도 거래량 ÷ 거래량
+신용     = 신용잔고 변화 ÷ 거래량 × 방향     -- 빚투 증가 / 상환·반대매매
+→ 합이 100%가 되게 정규화</pre>
+          <p class="xs" style="margin-top:1.5mm;">모든 양을 <strong>거래량 대비 %</strong>로 맞춘 게 핵심입니다. "기관 0%가 맞나?"라는 질문엔 외국인+기관+개인 순매수 합이 0에 가까운지(누가 사면 누가 판다)로 데이터를 검증했고, 화면에 실제 주식 수를 같이 띄워 직접 대조할 수 있게 했습니다.</p>
+        </div>
+      </div>
+
+      <div class="card" style="display:grid;grid-template-columns:44mm 1fr;gap:5mm;align-items:start;">
+        <div>
+          <div style="font-family:'Inter',sans-serif;font-size:6.5pt;font-weight:700;letter-spacing:0.12em;color:var(--blue);text-transform:uppercase;">Cost Distribution</div>
+          <div class="h3" style="margin:1mm 0 1.5mm;">🎯 수익자 비율</div>
+          <p class="xs">그날 보유 물량 중 몇 %가 수익 중인지, 평균 매수단가는 얼마인지. 추이 차트를 누르면 그 날짜 기준으로 바뀝니다.</p>
+          <div style="margin-top:2.5mm;">
+            <div style="font-size:6.5pt;color:var(--gray-500);margin-bottom:1mm;">예: 삼성전자 2026-11-23</div>
+            <div style="display:flex;height:4.5mm;border-radius:2px;overflow:hidden;gap:1px;"><div style="width:43.4%;background:#dc2626;color:#fff;font-size:6pt;font-weight:700;display:flex;align-items:center;justify-content:center;">수익 43%</div><div style="width:56.6%;background:#3b82f6;color:#fff;font-size:6pt;font-weight:700;display:flex;align-items:center;justify-content:center;">손실 57%</div></div>
+          </div>
+        </div>
+        <div>
+          <pre style="font-family:Menlo,Consolas,monospace;font-size:6.6pt;line-height:1.55;color:var(--gray-700);white-space:pre-wrap;margin:2mm 0 0;background:var(--gray-100);padding:2mm 2.5mm;border-radius:3px;">분포(오늘) = 분포(어제) × (1 − 회전율)
+           + 오늘 거래 가격대(저가~고가) × 회전율
+회전율     = 거래량 ÷ 상장주식 수
+수익 중    = 그날 종가보다 싸게 산 물량 ÷ 전체</pre>
+          <p class="xs" style="margin-top:1.5mm;">증권사 앱의 매물대(筹码分布)와 코인 분석의 'Percent Supply in Profit'을 참고했습니다. 첫날 가격에 가짜 봉우리가 남는 문제는 처음 120거래일을 섞어 시작해 없앴고, 서버는 5년치 일봉만 보내고 계산은 브라우저가 해서 서버 비용이 없습니다.</p>
+        </div>
+      </div>
+
+      <div class="card-blue" style="display:flex;gap:4mm;align-items:center;">
+        <div style="font-size:14pt;">👀</div>
+        <p class="xs" style="margin:0;color:var(--gray-700);"><strong>게스트 모드</strong> — 관계 지도·닮은꼴 차트·AI 성적표·수익자 비율은 로그인 없이 볼 수 있습니다. 게이트웨이는 공개 통계만 토큰 없이 초당 3건까지 허용하고, 토스 데이터(수급·고래)는 계속 본인 전용입니다.</p>
+      </div>
+    </div>
+  </div>
+  <div class="pf"><span>JUNG JI SU · PORTFOLIO 2026</span><span>17</span></div>
+</div>
+
+<!-- PAGE 18 RETROSPECTIVE -->
+<div class="page">
+  <div class="ph"><span>16 &nbsp;Retrospective</span><span>Jung Ji Su</span></div>
+  <div class="pb">
+    <div class="ts">16 &nbsp;Retrospective</div>
     <div class="h1">이 프로젝트가<br>나에게 남긴 것.</div>
     <hr class="dv">
     <p class="body" style="max-width:155mm;margin-bottom:9mm;">백엔드 4년차로서 익숙했던 영역(Java · Spring · Oracle)에서 벗어나, <strong>모던 웹 풀스택 환경에서 1인으로 서비스를 만들고 운영해본 경험</strong>이 이 프로젝트의 가장 큰 자산입니다.</p>
@@ -941,10 +998,10 @@ FETCH FIRST 200 ROWS ONLY</pre>
       <p class="sm">Vercel Cron으로 AI 트레이더 자동매매·아침 브리핑을 구현하면서, 자동화가 편리한 만큼 예외 처리와 폴백이 견고하지 않으면 오히려 조용히 망가진다는 것을 배웠습니다. AbortController 타임아웃, 다중 모델 폴백, Firestore 캐시 검증이 모두 "자동화를 믿을 수 있게 만드는 장치"였습니다.</p>
     </div>
   </div>
-  <div class="pf"><span>JUNG JI SU · PORTFOLIO 2026</span><span>17</span></div>
+  <div class="pf"><span>JUNG JI SU · PORTFOLIO 2026</span><span>18</span></div>
 </div>
 
-<!-- PAGE 18 CLOSING -->
+<!-- PAGE 19 CLOSING -->
 <div class="page">
   <div style="height:5.5mm;background:var(--navy);"></div>
   <div style="padding:0 18mm;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(297mm - 5.5mm);text-align:center;">
