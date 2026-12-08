@@ -51,6 +51,17 @@ export default function HomeScreen({ activeWishGroup, briefMini, getStockColor, 
                 );
               })()}
 
+              {/* 내 종목 리포트 바로가기 (관심·보유 종목 정리) */}
+              <motion.button onClick={() => router.push('/report')} whileTap={{ scale: 0.98 }}
+                style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '14px 16px', borderRadius: 20, border: '1px solid #e2e8f0', background: 'white', cursor: 'pointer', textAlign: 'left', boxShadow: '0 2px 12px rgba(15,23,42,0.05)' }}>
+                <span style={{ fontSize: 26 }}>📋</span>
+                <span style={{ flex: 1 }}>
+                  <span style={{ display: 'block', fontSize: 15, fontWeight: 800, color: '#0f172a' }}>내 종목 리포트</span>
+                  <span style={{ display: 'block', fontSize: 12, color: '#64748b', marginTop: 2 }}>관심·보유 종목이 어제 왜 움직였는지, 눈여겨볼 것만 모아 봤어요</span>
+                </span>
+                <span style={{ fontSize: 18, color: '#cbd5e1' }}>›</span>
+              </motion.button>
+
               {/* 지수 투자자 수급 (토스) */}
               <MarketIndicators />
 

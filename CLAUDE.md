@@ -65,10 +65,11 @@ The core of the app. The engine (pure functions in `lib/analysisEngine.js`) deci
 ### Pages
 
 - `/` — Main: stock search, chart, watchlist, AI analysis, paper trading. `app/page.js` keeps state, data loading and chart creation; the screen pieces live in `components/home/HomeScreen.js` and `components/stock/*` (PriceHero, ChartCard, OrderCard, AIAnalysisCard, MarketCard, NewsCard, StockModals) and receive everything as props. The selected stock is a hub with tabs 차트 · 수익자 · 닮은꼴 · 종목정보 (US: 차트 · 수익자; `infoTab` state): 수익자 = `components/stock/HolderProfitPanel.js`, 닮은꼴 = `components/stock/SimilarPanel.js` — the same panels power the standalone `/profit` and `/similar` pages (search + guest presets around them). A KR-only '🔬 딥분석 리포트' button opens `/deep-analysis?stock=&name=` preselected (analysis still starts on tap). The 수급 tab (`components/InvestorFlow.js`, KR only) opens on 🧭 원인 분석 (`components/SupplyDrivers.js` + pure `lib/supplyDrivers.js`): over the last 1/5/20 trading days, foreigner/institution/individual/program net buys, short-selling volume and credit-balance change are each expressed as % of the same period's volume; flows in the same direction as the price move count as causes and are normalized into weights (short only on down moves, credit as balance change), plus who absorbed the move, 빚투 level (credit balance rate), short share vs the prior 20-day average, and lending-balance change. It is a supply-based estimate, not causation.
+- `/report` — 내 종목 리포트 (login only): paper holdings first, then wishlist (max 20). Per stock, pure `lib/myReport.js` `stockDigest()` reuses existing code — last-day change, engine buy score/grade today vs one bar earlier (no news, last 260 bars = scanner/AI trader score), `holderProfit` today vs 5 bars ago, KR 1-day `supplyDrivers` top cause (Toss investor/program/short, 25 rows) — then `highlights()` ranks: new 85+ entry, |change| ≥ 3% (with cause), grade change, holder-profit crossing 50%, earnings/ex-dividend within 7 days (`/api/calendar-events`). Data via public `/api/holder-profit` (5y bars + shares), 3 stocks at a time, cached in sessionStorage per day. Entry card on the home screen + 더보기 › 분석.
 - `/invest` — Portfolio + trade history
-- `/ranking` — User leaderboard by prediction accuracy
+- `/ranking` — User leaderboard by prediction accuracy (not in the nav any more — effectively a single user; URL still works)
 - `/scanner` — Technical screener
-- `/wiki` — Stock encyclopedia
+- `/wiki` — Stock encyclopedia (themes · scenarios · terms · US terms · KR ETF). Theme data lives in `app/wiki/themes.js` (`THEMES`, `themesOf(name)`); the home 종목정보 tab shows the stock's themes as chips → `/wiki?theme=` opens and scrolls to it
 - `/calendar` — Market calendar: KR/US holidays, FOMC/BOK/CPI/jobs, option expiries (static data in `lib/marketEvents.js`, covers through 2027 — refill yearly), plus earnings/dividend dates for wishlist + paper holdings via `/api/calendar-events` (Yahoo)
 - `/history` — Analysis history + accuracy metrics
 - `/similar` — 닮은꼴 차트: last 20 daily closes → most similar past 20-day windows (top-100 × 3y) via Oracle AI Vector Search in `collector/src/similar.js` (table `chart_shapes`, `VECTOR(20, FLOAT32)`, cosine distance, rebuilt after each daily pipeline) through gateway `/stats/similar`; overlays what happened next
@@ -104,7 +105,7 @@ The core of the app. The engine (pure functions in `lib/analysisEngine.js`) deci
 
 - All UI text and analysis output is in Korean
 - Shared UI pieces (card, segmented tabs, sheet, skeleton, avatar) in `components/ui.js`; page background `#F0F4F8`, cards radius 20
-- Mobile-first responsive layout with bottom navigation (`/components/BottomNav.js`): 홈 · 스캐너 · 모의투자 · AI트레이더 + 더보기 grouped 시장(시황·시장지도·관계지도·고래·증시일정) / 분석(딥분석·재무분석·AI기록·백과사전) / 기타(랭킹·관리자). Per-stock analyses live in the home stock tabs, not in the nav
+- Mobile-first responsive layout with bottom navigation (`/components/BottomNav.js`): 홈 · 스캐너 · 모의투자 · AI트레이더 + 더보기 grouped 시장(시황·시장지도·관계지도·고래·증시일정) / 분석(내종목 리포트·딥분석·재무분석·AI기록·백과사전) / 기타(관리자). Per-stock analyses live in the home stock tabs, not in the nav
 - Emoji used as icons throughout (no image assets for icons)
 - `Promise.all` for parallel API calls; 300ms debounce on search input
 - Chart instance managed via `useRef` to prevent recreation on re-render

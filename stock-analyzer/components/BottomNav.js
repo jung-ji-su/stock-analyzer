@@ -31,6 +31,7 @@ const moreGroups = [
     { path: '/calendar', label: '증시일정', icon: '📅' },
   ]],
   ['분석', [
+    { path: '/report', label: '내종목', icon: '📋' },
     { path: '/deep-analysis', label: '딥분석', icon: '🔬' },
     { path: '/financial', label: '재무분석', icon: '📊' },
     { path: '/history', label: 'AI기록', icon: '📝' },
