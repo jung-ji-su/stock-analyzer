@@ -36,9 +36,8 @@ const moreGroups = [
     { path: '/history', label: 'AI기록', icon: '📝' },
     { path: '/wiki', label: '백과사전', icon: '📖' },
   ]],
-  ['기타', [
-    { path: '/ranking', label: '랭킹', icon: '🏆' },
-  ]],
+  // 랭킹은 사용자가 사실상 혼자라 메뉴에서 뺐다 (/ranking 주소는 그대로)
+  ['기타', []],
 ];
 
 export default function BottomNav() {

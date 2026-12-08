@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { themesOf } from '@/app/wiki/themes';
 
 const RED = '#ef4444', BLUE = '#3b82f6';
 const card = { background: 'white', borderRadius: 22, border: '1px solid #e2e8f0', boxShadow: '0 2px 16px rgba(0,0,0,0.06)', padding: 18, marginBottom: 12 };
@@ -57,6 +59,8 @@ function SalesDonut({ rows }) {
 
 // 종목정보 탭 (국내 종목). 토스 종목정보 화면 구성을 따른다. 종목이 바뀌면 부모에서 key로 다시 마운트한다.
 export default function StockInfoTab({ symbol, name, onPick }) {
+  const router = useRouter();
+  const themes = themesOf(name); // 백과사전 '테마별 주식'에서 이 종목이 들어 있는 테마
   const [d, setD] = useState(null);
   const [err, setErr] = useState(null);
   const [news, setNews] = useState(null);
@@ -95,6 +99,20 @@ export default function StockInfoTab({ symbol, name, onPick }) {
         <div style={card}>
           <h3 style={h3}>회사 정보</h3>
           {d.intro.map((t, i) => <p key={i} style={{ fontSize: 13, color: '#374151', lineHeight: 1.7, margin: i ? '8px 0 0' : 0 }}>{t}</p>)}
+        </div>
+      )}
+      {themes.length > 0 && (
+        <div style={card}>
+          <h3 style={{ ...h3, marginBottom: 4 }}>속한 테마</h3>
+          <p style={{ fontSize: 10, color: '#94a3b8', margin: '0 0 10px' }}>누르면 백과사전에서 테마 설명과 같은 테마 종목을 볼 수 있어요</p>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {themes.map((t) => (
+              <button key={t.name} onClick={() => router.push(`/wiki?theme=${encodeURIComponent(t.name)}`)}
+                style={{ padding: '6px 12px', borderRadius: 999, border: '1px solid #e2e8f0', background: '#f8fafc', fontSize: 12, fontWeight: 700, color: '#0f172a', cursor: 'pointer' }}>
+                {t.name} <span style={{ fontWeight: 500, color: t.role === '대장주' ? '#2563eb' : '#94a3b8' }}>· {t.role}</span>
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
