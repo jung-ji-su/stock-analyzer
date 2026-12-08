@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { Suspense, useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '@/lib/AuthContext';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { db } from '@/lib/db';
 import { authFetch } from '@/lib/authFetch';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
@@ -146,11 +146,18 @@ function ScoreBar({ value, max = 100, color }) {
 }
 
 export default function DeepAnalysisPage() {
+  return <Suspense><DeepAnalysis /></Suspense>;
+}
+
+function DeepAnalysis() {
   const { user } = useAuth();
   const router = useRouter();
-  const [query, setQuery] = useState('');
+  const params = useSearchParams();
+  // 홈 종목 화면의 '딥분석 리포트' 버튼으로 오면 그 종목이 골라진 채로 시작 (분석은 눌러야 시작 — AI 호출이라)
+  const initStock = params.get('stock') ? { symbol: params.get('stock'), name: params.get('name') || params.get('stock') } : null;
+  const [query, setQuery] = useState(initStock?.name || '');
   const [searchResults, setSearchResults] = useState([]);
-  const [selectedStock, setSelectedStock] = useState(null);
+  const [selectedStock, setSelectedStock] = useState(initStock);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);

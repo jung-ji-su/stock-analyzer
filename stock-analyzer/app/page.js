@@ -9,6 +9,8 @@ import { addBusinessDays } from '@/lib/evalUtils';
 import { prepareOrder, executeFill, placeLimitOrder } from '@/lib/paperTrade';
 import { fmtPx } from '@/lib/currency';
 import StockInfoTab from '@/components/StockInfoTab';
+import HolderProfitPanel from '@/components/stock/HolderProfitPanel';
+import SimilarPanel from '@/components/stock/SimilarPanel';
 import { useToast } from '@/components/Toast';
 import { fetchPrices as fetchTossPrices, fetchFxRate, fetchTossStock, canUseToss, isUsStock, loadStockList, searchTossStocks, subscribeToss, isMinuteTf, keyers, fetchTossRanking, tossRankable, fetchSupplySummary } from '@/lib/toss';
 import { useSearchParams } from 'next/navigation';
@@ -134,7 +136,7 @@ export default function Home() {
   const [lastMinute, setLastMinute] = useState('m1'); // 분봉 버튼에 표시할 마지막 선택
   const [activeTooltip, setActiveTooltip] = useState(null);
   const [chartVolumeProfile, setChartVolumeProfile] = useState([]);
-  const [infoTab, setInfoTab] = useState('chart'); // chart | info (국내 종목만 종목정보 탭)
+  const [infoTab, setInfoTab] = useState('chart'); // 종목 화면 탭: chart | profit | similar | info (닮은꼴·종목정보는 국내만)
   const [briefMini, setBriefMini] = useState(null);
   const [liveIdx, setLiveIdx] = useState({}); // 실시간 지수 (코스피·코스닥·미국)
   const [wishlistLoading, setWishlistLoading] = useState(false);
@@ -1040,10 +1042,10 @@ export default function Home() {
                 </div>
               )}
 
-              {/* 차트 | 종목정보 탭 (국내 종목) */}
-              {!us && (
+              {/* 종목 화면 탭: 이 종목에 대한 분석을 한 화면에 모은다 (닮은꼴은 국내 시총 상위 DB, 종목정보는 네이버 국내 자료라 국내만) */}
+              {(
                 <div style={{ display: 'flex', background: '#e2e8f0', borderRadius: 14, padding: 3 }}>
-                  {[['chart', '차트'], ['info', '종목정보']].map(([k, label]) => (
+                  {(us ? [['chart', '차트'], ['profit', '수익자']] : [['chart', '차트'], ['profit', '수익자'], ['similar', '닮은꼴'], ['info', '종목정보']]).map(([k, label]) => (
                     <button key={k} onClick={() => setInfoTab(k)}
                       style={{ flex: 1, padding: '9px 0', fontSize: 13, fontWeight: 800, borderRadius: 11, border: 'none', cursor: 'pointer',
                         background: infoTab === k ? 'white' : 'transparent', color: infoTab === k ? '#0f172a' : '#64748b',
@@ -1052,7 +1054,15 @@ export default function Home() {
                 </div>
               )}
 
-              {infoTab === 'info' && !us ? (
+              {infoTab === 'profit' ? (
+                <motion.div key="tab-profit" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
+                  <HolderProfitPanel key={selectedStock.symbol} symbol={selectedStock.symbol} />
+                </motion.div>
+              ) : infoTab === 'similar' && !us ? (
+                <motion.div key="tab-similar" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
+                  <SimilarPanel key={selectedStock.symbol} code={selectedStock.symbol} name={selectedStock.name || query} />
+                </motion.div>
+              ) : infoTab === 'info' && !us ? (
                 <motion.div key="tab-info" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
                   <StockInfoTab key={selectedStock.symbol} symbol={selectedStock.symbol} name={selectedStock.name || query}
                     onPick={(st) => { setSelectedStock({ ...st, exchange: '' }); setQuery(st.name); }} />
@@ -1062,6 +1072,13 @@ export default function Home() {
               <ChartCard CHART_H={CHART_H} MINUTE_TFS={MINUTE_TFS} OVERLAY_INFO={OVERLAY_INFO} activeTooltip={activeTooltip} chartContainerRef={chartContainerRef} chartData={chartData} chartFs={chartFs} handleChipToggle={handleChipToggle} lastMinute={lastMinute} loading={loading} minutePicker={minutePicker} ohlcRef={ohlcRef} portrait={portrait} setActiveTooltip={setActiveTooltip} setChartFs={setChartFs} setLastMinute={setLastMinute} setMinutePicker={setMinutePicker} setShowBB={setShowBB} setShowHL={setShowHL} setShowMA={setShowMA} setShowMACD={setShowMACD} setShowRSI={setShowRSI} setShowVWAP={setShowVWAP} setShowVolumeProfile={setShowVolumeProfile} setTimeframe={setTimeframe} showBB={showBB} showHL={showHL} showMA={showMA} showMACD={showMACD} showRSI={showRSI} showVWAP={showVWAP} showVolumeProfile={showVolumeProfile} shownChange={shownChange} shownPct={shownPct} shownPrice={shownPrice} timeframe={timeframe} tooltipTimer={tooltipTimer} us={us} />
               <OrderCard chartData={chartData} fx={fx} loading={loading} orderableCash={orderableCash} selectedStock={selectedStock} sellableQty={sellableQty} setOcoModal={setOcoModal} setPriceType={setPriceType} setTradeError={setTradeError} setTradeModal={setTradeModal} setTradePrice={setTradePrice} setTradeQty={setTradeQty} setTradeType={setTradeType} showTradeBar={showTradeBar} us={us} user={user} userHolding={userHolding} userProfile={userProfile} />
               <AIAnalysisCard analysis={analysis} analysisCache={analysisCache} analyzing={analyzing} chartData={chartData} fadeUp={fadeUp} handleAnalyze={handleAnalyze} loading={loading} selectedStock={selectedStock} us={us} />
+              {!us && (
+                <button onClick={() => router.push(`/deep-analysis?stock=${selectedStock.symbol}&name=${encodeURIComponent(selectedStock.name || query)}`)}
+                  style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', padding: '12px 16px', borderRadius: 16, border: '1px solid #e2e8f0', background: 'white', cursor: 'pointer', fontSize: 13 }}>
+                  <span style={{ fontWeight: 700, color: '#0f172a' }}>🔬 딥분석 리포트 <span style={{ fontWeight: 400, color: '#94a3b8', fontSize: 12 }}>· 기술·재무·뉴스를 한 번에</span></span>
+                  <span style={{ color: '#94a3b8' }}>›</span>
+                </button>
+              )}
               <MarketCard chartData={chartData} loading={loading} marketTab={marketTab} pickMarketTab={pickMarketTab} selectedStock={selectedStock} setQuery={setQuery} setSelectedStock={setSelectedStock} />
               <NewsCard analyzeNews={analyzeNews} chartData={chartData} fadeUp={fadeUp} loading={loading} news={news} newsAll={newsAll} newsAnalysis={newsAnalysis} newsAnalyzing={newsAnalyzing} newsError={newsError} newsLoading={newsLoading} setNewsAll={setNewsAll} />
               </motion.div>)}

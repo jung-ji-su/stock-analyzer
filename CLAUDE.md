@@ -64,7 +64,7 @@ The core of the app. The engine (pure functions in `lib/analysisEngine.js`) deci
 
 ### Pages
 
-- `/` — Main: stock search, chart, watchlist, AI analysis, paper trading. `app/page.js` keeps state, data loading and chart creation; the screen pieces live in `components/home/HomeScreen.js` and `components/stock/*` (PriceHero, ChartCard, OrderCard, AIAnalysisCard, MarketCard, NewsCard, StockModals) and receive everything as props. The 수급 tab (`components/InvestorFlow.js`, KR only) opens on 🧭 원인 분석 (`components/SupplyDrivers.js` + pure `lib/supplyDrivers.js`): over the last 1/5/20 trading days, foreigner/institution/individual/program net buys, short-selling volume and credit-balance change are each expressed as % of the same period's volume; flows in the same direction as the price move count as causes and are normalized into weights (short only on down moves, credit as balance change), plus who absorbed the move, 빚투 level (credit balance rate), short share vs the prior 20-day average, and lending-balance change. It is a supply-based estimate, not causation.
+- `/` — Main: stock search, chart, watchlist, AI analysis, paper trading. `app/page.js` keeps state, data loading and chart creation; the screen pieces live in `components/home/HomeScreen.js` and `components/stock/*` (PriceHero, ChartCard, OrderCard, AIAnalysisCard, MarketCard, NewsCard, StockModals) and receive everything as props. The selected stock is a hub with tabs 차트 · 수익자 · 닮은꼴 · 종목정보 (US: 차트 · 수익자; `infoTab` state): 수익자 = `components/stock/HolderProfitPanel.js`, 닮은꼴 = `components/stock/SimilarPanel.js` — the same panels power the standalone `/profit` and `/similar` pages (search + guest presets around them). A KR-only '🔬 딥분석 리포트' button opens `/deep-analysis?stock=&name=` preselected (analysis still starts on tap). The 수급 tab (`components/InvestorFlow.js`, KR only) opens on 🧭 원인 분석 (`components/SupplyDrivers.js` + pure `lib/supplyDrivers.js`): over the last 1/5/20 trading days, foreigner/institution/individual/program net buys, short-selling volume and credit-balance change are each expressed as % of the same period's volume; flows in the same direction as the price move count as causes and are normalized into weights (short only on down moves, credit as balance change), plus who absorbed the move, 빚투 level (credit balance rate), short share vs the prior 20-day average, and lending-balance change. It is a supply-based estimate, not causation.
 - `/invest` — Portfolio + trade history
 - `/ranking` — User leaderboard by prediction accuracy
 - `/scanner` — Technical screener
@@ -104,7 +104,7 @@ The core of the app. The engine (pure functions in `lib/analysisEngine.js`) deci
 
 - All UI text and analysis output is in Korean
 - Shared UI pieces (card, segmented tabs, sheet, skeleton, avatar) in `components/ui.js`; page background `#F0F4F8`, cards radius 20
-- Mobile-first responsive layout with bottom navigation (`/components/BottomNav.js`)
+- Mobile-first responsive layout with bottom navigation (`/components/BottomNav.js`): 홈 · 스캐너 · 모의투자 · AI트레이더 + 더보기 grouped 시장(시황·시장지도·관계지도·고래·증시일정) / 분석(딥분석·재무분석·AI기록·백과사전) / 기타(랭킹·관리자). Per-stock analyses live in the home stock tabs, not in the nav
 - Emoji used as icons throughout (no image assets for icons)
 - `Promise.all` for parallel API calls; 300ms debounce on search input
 - Chart instance managed via `useRef` to prevent recreation on re-render
