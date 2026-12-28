@@ -3,15 +3,16 @@
 import { jsonrepair } from 'jsonrepair';
 import { recordAiCall } from '@/lib/opsLog';
 
-// 무료 모델 목록 (2026-11-23 OpenRouter 무료 목록에서 다시 고름).
-// 예전 1~3순위(dots-3-note, nemotron-3.5-lightning/super-vl)는 생각(reasoning)에 토큰을 다 써서 빈 응답이거나 시간 초과가 잦았다.
-// Gemma 4 는 지시형(instruct) 모델이라 짧게 바로 답하고, 제공사가 많아 잘 안 끊긴다.
+// 무료 모델 목록 (2026-12-28 OpenRouter 무료 목록에서 다시 고름).
+// ling-3.2-flash 는 무료 제공이 끝났고 nemotron-3-ultra 는 제공사 404, Gemma 4 두 개는 공용 한도(429)에 자주 걸려서
+// 네 개가 한꺼번에 실패했다. 그래서 앞 3개는 제공사가 서로 다른 모델로 둔다.
 // 실패율은 관리자 > 운영 > AI 호출에서 확인
 export const FREE_MODELS = [
+  'prime-intellect/intellect-4:free',
+  'particle-ai/particle-1:free',
   'google/gemma-4-31b-it:free',
+  'z-ai/glm-5.3:free',
   'google/gemma-4-26b-a4b-it:free',
-  'inclusionai/ling-3.2-flash:free',
-  'nvidia/nemotron-3-ultra-550b-a55b:free',
 ];
 // 앞에서부터 이만큼은 동시에 보내고 가장 먼저 온 쓸 만한 답을 쓴다 (무료 모델은 한 곳이 느려도 다른 곳은 빠른 경우가 많다)
 const PARALLEL = 3;
