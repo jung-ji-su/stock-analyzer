@@ -16,6 +16,9 @@ export const FREE_MODELS = [
 ];
 // 앞에서부터 이만큼은 동시에 보내고 가장 먼저 온 쓸 만한 답을 쓴다 (무료 모델은 한 곳이 느려도 다른 곳은 빠른 경우가 많다)
 const PARALLEL = 3;
+// 무료 모델은 공용 한도(429)에 자주 걸리지만 대부분 몇 초면 풀린다. 429 를 받은 모델은 맨 뒤로 보내 이만큼 쉬었다가 다시 묻는다
+const RETRY_WAIT = 2000;
+const MAX_TRIES = 3; // 모델 하나에 묻는 최대 횟수
 
 // 모델이 돌려준 글에서 JSON 객체를 꺼낸다 (코드블록·앞뒤 설명·깨진 따옴표까지 복구 시도). 실패하면 null
 export function parseJSON(text) {
@@ -30,14 +33,15 @@ export function parseJSON(text) {
 
 /**
  * 무료 모델에 물어 첫 번째로 쓸 만한 결과를 돌려준다. 모두 실패하면 null.
- * 앞 PARALLEL 개는 동시에 보내 가장 먼저 온 쓸 만한 답을 쓰고(나머지는 취소), 전부 실패하면 남은 모델을 차례로 시도한다.
+ * PARALLEL 개까지 동시에 묻고 가장 먼저 온 쓸 만한 답을 쓴다(나머지는 취소). 하나가 실패하면 그 자리에서 다음 모델에 묻는다.
  * - json: true 면 JSON 객체를 파싱해서 validate(parsed) 를 통과한 값을 돌려준다 (validate 가 고친 값을 돌려주면 그 값).
  * - json: false 면 글 그대로(빈 글이면 실패)
  * - deadline: 전체 마감 시각(ms). 남은 시간이 5초 미만이면 새 모델을 시도하지 않는다.
  */
 export async function askAI({ messages, models = FREE_MODELS, json = true, validate = (v) => v, maxTokens = 2048, temperature = 0.3, perCallMs = 30000, deadline = Date.now() + 45000, tag = 'ai' }) {
   if (!process.env.OPENROUTER_API_KEY) { console.error(`[${tag}] OPENROUTER_API_KEY 없음`); return null; }
-  const list = [...new Set(models)];
+  const queue = [...new Set(models)];
+  const tries = {}; // 모델별로 429 를 받은 횟수
 
   // 모델 하나에 물어본다. 쓸 만한 답이면 값, 아니면 throw. stop 이 abort 되면(다른 모델이 먼저 답함) 기록 없이 끝낸다
   async function one(model, stop) {
@@ -65,6 +69,10 @@ export async function askAI({ messages, models = FREE_MODELS, json = true, valid
       if (stop.aborted) throw e;
       return fail(`실패: ${e.message}`, e.name === 'TimeoutError' ? '시간 초과' : e.message);
     }
+    if (data.error?.code === 429) {
+      tries[model] = (tries[model] || 0) + 1;
+      if (tries[model] < MAX_TRIES) queue.push(model);
+    }
     if (data.error) return fail(`error: ${JSON.stringify(data.error)}`, `${data.error.code ?? ''} ${data.error.message ?? ''}`.trim());
     const choice = data.choices?.[0];
     const text = choice?.message?.content?.trim();
@@ -75,14 +83,19 @@ export async function askAI({ messages, models = FREE_MODELS, json = true, valid
     return out;
   }
 
-  // 1) 앞쪽 모델 동시에
+  // 줄에서 모델을 하나씩 꺼내 쓸 만한 답이 나올 때까지 묻는다
+  async function lane(stop) {
+    while (queue.length && !stop.aborted) {
+      const model = queue.shift();
+      if (tries[model]) await new Promise((r) => setTimeout(r, RETRY_WAIT));
+      if (stop.aborted) break;
+      try { return await one(model, stop); } catch { /* 다음 모델 */ }
+    }
+    throw new Error('쓸 만한 답 없음');
+  }
+
   const ctl = new AbortController();
   try {
-    return await Promise.any(list.slice(0, PARALLEL).map((m) => one(m, ctl.signal)));
-  } catch { /* 모두 실패 */ } finally { ctl.abort(); }
-  // 2) 남은 모델 차례로
-  for (const m of list.slice(PARALLEL)) {
-    try { return await one(m, new AbortController().signal); } catch { /* 다음 모델 */ }
-  }
-  return null;
+    return await Promise.any(Array.from({ length: PARALLEL }, () => lane(ctl.signal)));
+  } catch { return null; } finally { ctl.abort(); }
 }
