@@ -5,6 +5,7 @@ import { sma as calcSMA, rsi as calcRSI, macd as calcMACD, atr as calcATR, obv a
 import { requireUser, unauthorized } from '@/lib/verifyAuth';
 import { naverBasicRaw } from '@/lib/naver';
 import { fetchKrDailyBars } from '@/lib/yahooDaily';
+import { searchNaverNews } from '@/lib/naverNews';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -174,17 +175,10 @@ async function fetchInvestorFlow20d(code) {
 
 async function fetchNews(name) {
   try {
-    const query = encodeURIComponent(`${name} 주가`);
-    const res = await fetch(
-      `https://openapi.naver.com/v1/search/news.json?query=${query}&display=10&sort=date`,
-      { headers: { 'X-Naver-Client-Id': process.env.NAVER_CLIENT_ID, 'X-Naver-Client-Secret': process.env.NAVER_CLIENT_SECRET } }
-    );
-    const data = await res.json();
-    const cutoff = Date.now() - 7 * 24 * 3600 * 1000;
-    const all = (data.items || [])
-      .filter(item => new Date(item.pubDate).getTime() > cutoff)
+    // 최신순(sort=date)은 2027-01-25부터 제공되지 않아 관련도순 20개에서 최근 7일만 최신순으로 (lib/naverNews.js)
+    const all = (await searchNaverNews(`${name} 주가`, { maxAgeHours: 7 * 24 })).slice(0, 10)
       .map(item => ({
-        title: item.title.replace(/<[^>]*>/g, '').replace(/&quot;/g, '"').replace(/&amp;/g, '&'),
+        title: item.title,
         link: item.originallink || item.link,
         date: new Date(item.pubDate).toLocaleDateString('ko-KR', { month: 'numeric', day: 'numeric' }),
       }));

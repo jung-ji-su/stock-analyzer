@@ -3,6 +3,7 @@ import { getKRXDailyStocks } from '@/lib/krx-cache';
 import { fetchIndices } from '@/lib/indices';
 import { askAI } from '@/lib/openrouter';
 import { kstDay } from '@/lib/evalUtils';
+import { searchNaverNews } from '@/lib/naverNews';
 
 const NAVER_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
@@ -108,20 +109,12 @@ async function fetchTopStocks() {
 
 async function fetchNews() {
   try {
-    const query = encodeURIComponent('코스피 코스닥 증시 시황');
-    const res = await fetch(
-      `https://openapi.naver.com/v1/search/news.json?query=${query}&display=5&sort=date`, // 최신순 (관련도순은 며칠 지난 기사가 섞였다)
-      {
-        headers: {
-          'X-Naver-Client-Id': process.env.NAVER_CLIENT_ID,
-          'X-Naver-Client-Secret': process.env.NAVER_CLIENT_SECRET,
-        },
-        signal: AbortSignal.timeout(8000),
-      }
-    );
-    const data = await res.json();
-    return (data.items || []).map(item => ({
-      title: item.title.replace(/<[^>]*>/g, ''),
+    // 관련도순은 며칠 지난 기사가 섞여서 최신순을 썼는데, 2027-01-25부터 최신순(sort=date)이 없어진다.
+    // → 관련도순 20개에서 최근 48시간 기사만 최신순으로 5개 (없으면 기간 제한 없이 최신 5개)
+    const recent = await searchNaverNews('코스피 코스닥 증시 시황', { maxAgeHours: 48 });
+    const items = (recent.length ? recent : await searchNaverNews('코스피 코스닥 증시 시황')).slice(0, 5);
+    return items.map(item => ({
+      title: item.title,
       link: item.originallink || item.link,
       press: (() => { try { return new URL(item.originallink || item.link).hostname.replace('www.', ''); } catch { return ''; } })(),
       time: new Date(item.pubDate).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }), // 서버는 UTC 라 한국시간 지정
